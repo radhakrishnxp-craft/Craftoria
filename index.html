@@ -210,9 +210,9 @@
                     <div class="text-xl mb-1.5">🔑</div>
                     <div id="lblCatKeychain" class="font-extrabold text-xs sm:text-sm text-zinc-900 break-words leading-snug">Keychain</div>
                 </button>
-                <button type="button" id="catBtn-earrings" onclick="selectCategory('earrings')" class="min-w-0 overflow-hidden p-4 rounded-2xl border-2 text-left transition">
-                    <div class="text-xl mb-1.5">✨</div>
-                    <div id="lblCatEarrings" class="font-extrabold text-xs sm:text-sm text-zinc-900 break-words leading-snug">Earrings</div>
+                <button type="button" id="catBtn-crochet" onclick="selectCategory('crochet')" class="min-w-0 overflow-hidden p-4 rounded-2xl border-2 text-left transition">
+                    <div class="text-xl mb-1.5">🧶</div>
+                    <div id="lblCatCrochet" class="font-extrabold text-xs sm:text-sm text-zinc-900 break-words leading-snug">crochet</div>
                 </button>
                 <button type="button" id="catBtn-bracelets" onclick="selectCategory('bracelets')" class="min-w-0 overflow-hidden p-4 rounded-2xl border-2 text-left transition">
                     <div class="text-xl mb-1.5">🪷</div>
@@ -288,12 +288,12 @@
                 <div id="keychainCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </div>
 
-            <!-- 3. EARRINGS SECTION -->
+            <!-- 3. CROCHET SECTION -->
             <div id="panel-earrings" class="hidden space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h3 id="lblEarringsHeading" class="text-lg sm:text-xl font-extrabold text-zinc-900 break-words">Earrings</h3>
+                    <h3 id="lblCrochetHeading" class="text-lg sm:text-xl font-extrabold text-zinc-900 break-words">Earrings</h3>
                 </div>
-                <div id="earringsCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                <div id="CrochetCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </div>
 
             <!-- 4. BRACELETS SECTION -->
@@ -383,7 +383,7 @@
         // --- SELF-PICKUP LANDMARKS ---
         const PICKUP_SPOTS = {
             jiaganj: [
-                { id: "jg-churi-patti", en: "Churi Patti", bn: "ছুরি পট্টি" },
+                { id: "jg-churi-patti", en: "Churi Patti", bn: "চুরি পট্টি" },
                 { id: "jg-hater-math", en: "Hater Math", bn: "হাটের মাঠ" },
                 { id: "jg-singi-bagan", en: "Singi Bagan", bn: "সিঙ্গি বাগান" },
                 { id: "jg-bhattapara", en: "Bhattapara", bn: "ভট্টপাড়া" },
@@ -441,11 +441,11 @@
             { id: "kc-6", slotKey: "kc_6", type: "cartoon", en: "Stitch Snich", bn: "স্টিচ স্নিচ", price: 300, emoji: "✨" }
         ];
 
-        // --- EARRINGS ---
-        const EARRINGS_DATA = [
-            { id: "er-1", slotKey: "er_1", en: "Blush Butterfly Studs", bn: "ব্লাশ বাটারফ্লাই স্টাডস", price: 89, emoji: "🦋" },
-            { id: "er-2", slotKey: "er_2", en: "Lilac Blossom Drops", bn: "ল্যাভেন্ডার ব্লসম ড্রপস", price: 129, emoji: "🪻" },
-            { id: "er-3", slotKey: "er_3", en: "Pastel Pearl Hoops", bn: "প্যাস্টেল পার্ল হুপস", price: 159, emoji: "🫧" }
+        // --- CROCHET ---
+        const CROCHET_DATA = [
+            { id: "er-1", slotKey: "er_1", en: "Rainbow Ear Band", bn: "রামধনু কানপত্তি", price: 129, emoji: "🍂" },
+            { id: "er-2", slotKey: "er_2", en: "Laddu Gopal Sweater", bn: "লাড্ডু গোপাল সোয়েটার", price: 199, emoji: "💓" },
+            { id: "er-3", slotKey: "er_3", en: "Mistry Flower Keychain", bn: "রহস্যময় চাবির রিং", price: 159, emoji: "🙀" }
         ];
 
         // --- BRACELETS ---
@@ -485,7 +485,7 @@
                 step2Title: "Select a Category",
                 catBouquet: "Flower Bouquet",
                 catKeychain: "Keychain",
-                catEarrings: "Earrings",
+                catCrochet: "Crochet",
                 catBracelets: "Bracelets",
                 bouquetHeading: "Flower Bouquet Builder",
                 bouquetTierHeading: "Bouquet Tier (Max ₹379)",
@@ -496,7 +496,7 @@
                 keychainHeading: "Keychains",
                 kcTypeFilter: "Type:",
                 kcPriceFilter: "Price:",
-                earringsHeading: "Earrings",
+                crochetHeading: "Crochet",
                 braceletsHeading: "Bracelets",
                 step3Kicker: "03 • Checkout",
                 checkoutHeading: "Order Summary & Payment",
@@ -554,7 +554,7 @@
                 step2Title: "ক্যাটাগরি বেছে নাও",
                 catBouquet: "ফ্লাওয়ার বুকে",
                 catKeychain: "কি-চেইন",
-                catEarrings: "ইয়াররিং",
+                catCrochet: "উলের কাজ",
                 catBracelets: "ব্রেসলেট",
                 bouquetHeading: "ফ্লাওয়ার বুকে বিল্ডার",
                 bouquetTierHeading: "বুকে টিয়ার (সর্বোচ্চ ₹৩৭৯)",
@@ -565,7 +565,7 @@
                 keychainHeading: "কি-চেইন",
                 kcTypeFilter: "টাইপ:",
                 kcPriceFilter: "দাম:",
-                earringsHeading: "ইয়াররিং",
+                crochetHeading: "উলের কাজ",
                 braceletsHeading: "ব্রেসলেট",
                 step3Kicker: "০৩ • চেকআউট",
                 checkoutHeading: "অর্ডার সামারি ও পেমেন্ট",
@@ -925,7 +925,7 @@
         }
 
         function renderCategorySection() {
-            const cats = ["bouquet", "keychain", "earrings", "bracelets"];
+            const cats = ["bouquet", "keychain", "crochet", "bracelets"];
             cats.forEach(c => {
                 const btn = document.getElementById(`catBtn-${c}`);
                 const isSelected = state.category === c;
@@ -1251,7 +1251,7 @@
 
         function chooseSingleCatalogItem(kind, itemId) {
             if (kind === "keychain") state.selectedKeychainId = itemId;
-            else if (kind === "earrings") state.selectedEarringId = itemId;
+            else if (kind === "crochet") state.selectedCrochetId = itemId;
             else if (kind === "bracelets") state.selectedBraceletId = itemId;
             renderWorkspace();
             renderSummaryAndCheckout();
@@ -1260,15 +1260,15 @@
         function renderWorkspace() {
             document.getElementById("panel-bouquet").classList.toggle("hidden", state.category !== "bouquet");
             document.getElementById("panel-keychain").classList.toggle("hidden", state.category !== "keychain");
-            document.getElementById("panel-earrings").classList.toggle("hidden", state.category !== "earrings");
+            document.getElementById("panel-crochet").classList.toggle("hidden", state.category !== "crochet");
             document.getElementById("panel-bracelets").classList.toggle("hidden", state.category !== "bracelets");
 
             if (state.category === "bouquet") {
                 renderBouquetBuilder();
             } else if (state.category === "keychain") {
                 renderKeychains();
-            } else if (state.category === "earrings") {
-                renderSimpleCollection(EARRINGS_DATA, state.selectedEarringId, "earringsCardsGrid", "earrings");
+            } else if (state.category === "crochet") {
+                renderSimpleCollection(CROCHET_DATA, state.selectedEarringId, "CrochetCardsGrid", "crochet");
             } else if (state.category === "bracelets") {
                 renderSimpleCollection(BRACELETS_DATA, state.selectedBraceletId, "braceletsCardsGrid", "bracelets");
             }
@@ -1342,12 +1342,12 @@
                 };
             }
 
-            if (state.category === "earrings") {
-                const item = EARRINGS_DATA.find(e => e.id === state.selectedEarringId) || EARRINGS_DATA[0];
+            if (state.category === "crochet") {
+                const item = CROCHET_DATA.find(e => e.id === state.selectedEarringId) || CROCHET_DATA[0];
                 const price = getEffectiveItemPrice(item.id, item.price);
                 return {
                     pickupText,
-                    itemText: `${txt("catEarrings")} — ${state.lang === "bn" ? item.bn : item.en}`,
+                    itemText: `${txt("CATCrochet")} — ${state.lang === "bn" ? item.bn : item.en}`,
                     detailText: "",
                     paymentText,
                     total: price
@@ -1458,7 +1458,7 @@
             document.getElementById("lblStep2Title").textContent = txt("step2Title");
             document.getElementById("lblCatBouquet").textContent = txt("catBouquet");
             document.getElementById("lblCatKeychain").textContent = txt("catKeychain");
-            document.getElementById("lblCatEarrings").textContent = txt("catEarrings");
+            document.getElementById("lblCatCrochet").textContent = txt("catCrochet");
             document.getElementById("lblCatBracelets").textContent = txt("catBracelets");
 
             document.getElementById("lblBouquetHeading").textContent = txt("bouquetHeading");
@@ -1470,7 +1470,7 @@
             document.getElementById("lblKeychainHeading").textContent = txt("keychainHeading");
             document.getElementById("lblKcTypeFilter").textContent = txt("kcTypeFilter");
             document.getElementById("lblKcPriceFilter").textContent = txt("kcPriceFilter");
-            document.getElementById("lblEarringsHeading").textContent = txt("earringsHeading");
+            document.getElementById("lblCrochetHeading").textContent = txt("crochetHeading");
             document.getElementById("lblBraceletsHeading").textContent = txt("braceletsHeading");
 
             document.getElementById("lblStep3Kicker").textContent = txt("step3Kicker");
