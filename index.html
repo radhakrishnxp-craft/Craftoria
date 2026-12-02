@@ -1343,7 +1343,7 @@
             }
 
             if (state.category === "crochet") {
-                const item = CROCHET_DATA.find(e => e.id === state.selectedEarringId) || CROCHET_DATA[0];
+                const item = CROCHET_DATA.find(e => e.id === state.selectedCrochetId) || CROCHET_DATA[0];
                 const price = getEffectiveItemPrice(item.id, item.price);
                 return {
                     pickupText,
