@@ -1,0 +1,1519 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Craftoria — Handmade Gen-Z Boutique</title>
+    <!-- Tailwind CSS for responsive layout & utilities -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans, Inter, and Noto Sans Bengali -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        /* Typography & Multi-color Instagram-inspired pastel editorial backdrop (no orange/BJP palette) */
+        body {
+            font-family: 'Plus Jakarta Sans', 'Inter', 'Noto Sans Bengali', sans-serif;
+            background-color: #fdf7fc;
+            background-image:
+                radial-gradient(at 8% 6%, rgba(244, 114, 182, 0.22) 0px, transparent 48%),
+                radial-gradient(at 92% 8%, rgba(168, 85, 247, 0.20) 0px, transparent 50%),
+                radial-gradient(at 85% 88%, rgba(110, 231, 183, 0.22) 0px, transparent 50%),
+                radial-gradient(at 15% 90%, rgba(147, 197, 253, 0.22) 0px, transparent 52%),
+                linear-gradient(180deg, #fffbfe 0%, #f9f4ff 52%, #f3fbf8 100%);
+            color: #1e1629;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Upscale boutique glass surface */
+        .studio-surface {
+            background: rgba(255, 255, 255, 0.84);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(233, 213, 255, 0.9);
+            box-shadow:
+                0 18px 40px -18px rgba(126, 34, 206, 0.14),
+                0 4px 14px -6px rgba(219, 39, 119, 0.08);
+        }
+
+        /* Multi-color pastel gradient accent (blush rose -> violet -> mint/sky) */
+        .pastel-cta {
+            background: linear-gradient(135deg, #ec4899 0%, #9333ea 52%, #10b981 100%);
+        }
+
+        .pastel-cta:hover {
+            filter: brightness(1.04);
+        }
+
+        /* Clean empty photo cube frame for owner uploads */
+        .cube-photo-empty {
+            background: linear-gradient(145deg, rgba(252, 231, 243, 0.75), rgba(243, 232, 255, 0.78), rgba(209, 250, 229, 0.72));
+            border: 1.5px dashed rgba(147, 51, 234, 0.35);
+        }
+
+        /* Active swatch ring */
+        .pastel-swatch.active {
+            transform: scale(1.1);
+            box-shadow: 0 0 0 2.5px #ffffff, 0 0 0 4.5px #9333ea;
+        }
+    </style>
+</head>
+<body class="pb-16">
+    <!-- Hidden file input used by Owner Mode to upload photos into square cubes/cards -->
+    <input type="file" id="ownerPhotoFileInput" accept="image/*" class="hidden" onchange="handleOwnerPhotoSelected(event)">
+
+    <!-- Top Navigation Bar: Brand ("Craftoria") + Right-Beside Language Switcher ("English | বাংলা") + Mode Controls -->
+    <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-xl border-b border-purple-100/90">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand & Language Switcher side-by-side -->
+            <div class="flex items-center flex-wrap gap-3 min-w-0">
+                <a href="#top" class="flex items-center gap-2.5 min-w-0 group">
+                    <span class="w-9 h-9 rounded-2xl pastel-cta text-white flex items-center justify-center shadow-sm shrink-0">
+                        <i class="fa-solid fa-spa text-sm"></i>
+                    </span>
+                    <span class="text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-pink-600 via-purple-600 to-emerald-600 bg-clip-text text-transparent truncate">
+                        Craftoria
+                    </span>
+                </a>
+
+                <!-- Clear English | বাংলা toggle right next to Craftoria -->
+                <div class="inline-flex items-center rounded-full bg-purple-50/90 p-1 border border-purple-200/80 shrink-0" role="group" aria-label="Language toggle">
+                    <button type="button" id="btnLangEn" onclick="setLanguage('en')" class="px-3 py-1 rounded-full text-xs font-extrabold transition">
+                        English
+                    </button>
+                    <span class="px-1 text-xs font-bold text-purple-300 select-none">|</span>
+                    <button type="button" id="btnLangBn" onclick="setLanguage('bn')" class="px-3 py-1 rounded-full text-xs font-extrabold transition">
+                        বাংলা
+                    </button>
+                </div>
+            </div>
+
+            <!-- Owner / Customer Controls (hidden completely in Customer View) -->
+            <div id="ownerHeaderControls" class="flex items-center flex-wrap gap-2 shrink-0">
+                <button type="button" id="btnOwnerMode" onclick="toggleOwnerMode()" class="px-3.5 py-2 rounded-full text-xs font-extrabold border border-purple-200 bg-white hover:bg-purple-50 text-zinc-800 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-pen-to-square text-purple-600"></i>
+                    <span id="lblOwnerModeBtn">Owner Mode</span>
+                </button>
+                <button type="button" id="btnCustomerView" onclick="openCustomerView()" class="px-3.5 py-2 rounded-full text-xs font-extrabold border border-pink-200 bg-pink-50/80 hover:bg-pink-100 text-pink-900 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-eye"></i>
+                    <span id="lblCustomerViewBtn">Customer View</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Owner Studio Drawer (visible only when Owner Mode is active and not in Customer View) -->
+    <section id="ownerStudioPanel" class="hidden max-w-5xl mx-auto px-4 mt-4">
+        <div class="studio-surface rounded-3xl p-5 border-2 border-purple-300/80 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-purple-100">
+                <div class="min-w-0">
+                    <h2 id="lblOwnerPanelTitle" class="text-base sm:text-lg font-extrabold text-zinc-900 break-words">Owner Studio — Edit Prices, Photos & WhatsApp</h2>
+                    <p id="lblOwnerPanelDesc" class="text-xs text-zinc-600 break-words mt-0.5">
+                        Click the camera icon on any card to upload photos, edit bouquet/item prices, set your WhatsApp order number, and switch to Customer View before sharing your link.
+                    </p>
+                </div>
+                <div class="flex items-center flex-wrap gap-2 shrink-0">
+                    <button type="button" onclick="openCustomerView()" class="px-3.5 py-2 rounded-full text-xs font-extrabold bg-purple-700 hover:bg-purple-800 text-white transition">
+                        <span id="lblSwitchToCustomer">Switch to Customer View</span>
+                    </button>
+                    <button type="button" onclick="resetStoreData()" class="px-3.5 py-2 rounded-full text-xs font-bold bg-zinc-100 hover:bg-rose-100 text-zinc-700 hover:text-rose-700 transition">
+                        <span id="lblResetData">Reset Saved Data</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Storefront Config Inputs -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="min-w-0">
+                    <label id="lblWaPhone" class="block text-xs font-bold text-zinc-700 mb-1">WhatsApp Number (with country code)</label>
+                    <input type="text" id="inputWaPhone" onchange="saveOwnerConfig()" placeholder="919876543210" class="w-full min-w-0 px-3 py-2 rounded-xl border border-purple-200 bg-white text-xs font-semibold focus:outline-none focus:border-purple-500">
+                </div>
+                <div class="min-w-0">
+                    <label id="lblSinglePrice" class="block text-xs font-bold text-zinc-700 mb-1">Single Bouquet Price (₹)</label>
+                    <input type="number" id="inputSinglePrice" onchange="saveOwnerConfig()" min="1" max="379" class="w-full min-w-0 px-3 py-2 rounded-xl border border-purple-200 bg-white text-xs font-semibold focus:outline-none focus:border-purple-500">
+                </div>
+                <div class="min-w-0">
+                    <label id="lblDoublePrice" class="block text-xs font-bold text-zinc-700 mb-1">Double Bouquet Price (₹)</label>
+                    <input type="number" id="inputDoublePrice" onchange="saveOwnerConfig()" min="1" max="379" class="w-full min-w-0 px-3 py-2 rounded-xl border border-purple-200 bg-white text-xs font-semibold focus:outline-none focus:border-purple-500">
+                </div>
+                <div class="min-w-0">
+                    <label id="lblMultiMaxPrice" class="block text-xs font-bold text-zinc-700 mb-1">Multiple Tier Max Price (₹, up to 379)</label>
+                    <input type="number" id="inputMultiMaxPrice" onchange="saveOwnerConfig()" min="1" max="379" class="w-full min-w-0 px-3 py-2 rounded-xl border border-purple-200 bg-white text-xs font-semibold focus:outline-none focus:border-purple-500">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main id="top" class="max-w-5xl mx-auto px-4 pt-6 space-y-6">
+        <!-- Editorial Boutique Hero -->
+        <section class="studio-surface rounded-3xl p-6 sm:p-8">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gradient-to-r from-pink-100 via-purple-100 to-emerald-100 text-purple-950 text-xs font-extrabold mb-3">
+                <i class="fa-solid fa-sparkles text-pink-600"></i>
+                <span id="lblHeroTag">Craftoria Studio • Small-Batch Handmade Crafts</span>
+            </div>
+            <h1 id="lblHeroTitle" class="text-2xl sm:text-4xl font-extrabold tracking-tight text-zinc-900 leading-tight break-words">
+                Bespoke pipe cleaner bouquets & charms made to feel effortless.
+            </h1>
+            <p id="lblHeroSub" class="mt-2.5 text-sm sm:text-base text-zinc-600 max-w-2xl break-words leading-relaxed">
+                Select your self-pickup spot, customize your piece with live pricing, and pay at pickup with Cash or QR scan.
+            </p>
+        </section>
+
+        <!-- Location & Self-Pickup Points ("Jiaganj", "Azimganj", "Other") -->
+        <section class="studio-surface rounded-3xl p-5 sm:p-6">
+            <div class="mb-4">
+                <span id="lblStep1Kicker" class="text-xs font-extrabold uppercase tracking-wider text-purple-600">01 • Pickup & Area</span>
+                <h2 id="lblStep1Title" class="text-lg sm:text-xl font-extrabold text-zinc-900 break-words mt-0.5">Choose Location</h2>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+                <button type="button" id="locBtn-jiaganj" onclick="selectLocationGroup('jiaganj')" class="min-w-0 overflow-hidden py-3 px-3 rounded-2xl border-2 font-extrabold text-xs sm:text-sm transition truncate">
+                    <span id="lblLocJiaganj">Jiaganj</span>
+                </button>
+                <button type="button" id="locBtn-azimganj" onclick="selectLocationGroup('azimganj')" class="min-w-0 overflow-hidden py-3 px-3 rounded-2xl border-2 font-extrabold text-xs sm:text-sm transition truncate">
+                    <span id="lblLocAzimganj">Azimganj</span>
+                </button>
+                <button type="button" id="locBtn-other" onclick="selectLocationGroup('other')" class="min-w-0 overflow-hidden py-3 px-3 rounded-2xl border-2 font-extrabold text-xs sm:text-sm transition truncate">
+                    <span id="lblLocOther">Other</span>
+                </button>
+            </div>
+
+            <!-- Self-Pickup Spots or Custom Area Input -->
+            <div id="pickupSpotsContainer" class="mt-4 p-4 rounded-2xl bg-gradient-to-r from-pink-50/70 via-purple-50/70 to-emerald-50/70 border border-purple-200/70">
+                <p id="lblPickupInstruction" class="text-xs font-bold text-purple-950 mb-3 break-words"></p>
+                <div id="pickupSpotsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+                <div id="otherAreaInputBox" class="hidden mt-1">
+                    <label id="lblCustomArea" class="block text-xs font-bold text-zinc-800 mb-1.5">Enter your area or pickup/delivery location</label>
+                    <input type="text" id="inputCustomArea" oninput="updateCustomArea(this.value)" placeholder="Write your area or landmark..." class="w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-purple-200 bg-white text-xs sm:text-sm font-medium focus:outline-none focus:border-purple-500">
+                </div>
+            </div>
+        </section>
+
+        <!-- Categories ("Flower Bouquet", "Keychain", "Earrings", "Bracelets") -->
+        <section class="studio-surface rounded-3xl p-5 sm:p-6">
+            <div class="mb-4">
+                <span id="lblStep2Kicker" class="text-xs font-extrabold uppercase tracking-wider text-purple-600">02 • Collection</span>
+                <h2 id="lblStep2Title" class="text-lg sm:text-xl font-extrabold text-zinc-900 break-words mt-0.5">Select a Category</h2>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+                <button type="button" id="catBtn-bouquet" onclick="selectCategory('bouquet')" class="min-w-0 overflow-hidden p-4 rounded-2xl border-2 text-left transition">
+                    <div class="text-xl mb-1.5">💐</div>
+                    <div id="lblCatBouquet" class="font-extrabold text-xs sm:text-sm text-zinc-900 break-words leading-snug">Flower Bouquet</div>
+                </button>
+                <button type="button" id="catBtn-keychain" onclick="selectCategory('keychain')" class="min-w-0 overflow-hidden p-4 rounded-2xl border-2 text-left transition">
+                    <div class="text-xl mb-1.5">🔑</div>
+                    <div id="lblCatKeychain" class="font-extrabold text-xs sm:text-sm text-zinc-900 break-words leading-snug">Keychain</div>
+                </button>
+                <button type="button" id="catBtn-earrings" onclick="selectCategory('earrings')" class="min-w-0 overflow-hidden p-4 rounded-2xl border-2 text-left transition">
+                    <div class="text-xl mb-1.5">✨</div>
+                    <div id="lblCatEarrings" class="font-extrabold text-xs sm:text-sm text-zinc-900 break-words leading-snug">Earrings</div>
+                </button>
+                <button type="button" id="catBtn-bracelets" onclick="selectCategory('bracelets')" class="min-w-0 overflow-hidden p-4 rounded-2xl border-2 text-left transition">
+                    <div class="text-xl mb-1.5">🪷</div>
+                    <div id="lblCatBracelets" class="font-extrabold text-xs sm:text-sm text-zinc-900 break-words leading-snug">Bracelets</div>
+                </button>
+            </div>
+        </section>
+
+        <!-- Category Customizer Workspace -->
+        <section id="categoryWorkspace" class="studio-surface rounded-3xl p-5 sm:p-6">
+            <!-- 1. FLOWER BOUQUET BUILDER -->
+            <div id="panel-bouquet" class="space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <h3 id="lblBouquetHeading" class="text-lg sm:text-xl font-extrabold text-zinc-900 break-words">Flower Bouquet Builder</h3>
+                    </div>
+                    <span id="bouquetPricePill" class="px-3.5 py-1 rounded-full bg-purple-100 text-purple-900 text-xs sm:text-sm font-extrabold">₹79</span>
+                </div>
+
+                <!-- Bouquet Tiers (up to ₹379 max) -->
+                <div class="min-w-0">
+                    <label id="lblBouquetTierHeading" class="block text-xs font-extrabold uppercase tracking-wider text-zinc-600 mb-2.5">Bouquet Tier (Max ₹379)</label>
+                    <div id="bouquetTiersContainer" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+                </div>
+
+                <!-- Square Cube Flower Cards with - / qty / + below each cube (5 named flowers + 6th "Other" cube) -->
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                        <label id="lblFlowersHeading" class="text-xs font-extrabold uppercase tracking-wider text-zinc-600">Flowers & Quantities</label>
+                        <span id="lblTotalFlowerCount" class="text-xs font-extrabold text-purple-700">1 flower</span>
+                    </div>
+                    <div id="flowerCubesGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5"></div>
+                </div>
+
+                <!-- Wrapping / Theme Options + Pastel Color Swatches -->
+                <div class="min-w-0">
+                    <label id="lblThemeHeading" class="block text-xs font-extrabold uppercase tracking-wider text-zinc-600 mb-2.5">Wrapping & Theme</label>
+                    <div id="themesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+
+                    <!-- Pastel Shade Swatches (shown when Pastel Color Theme is selected) -->
+                    <div id="pastelSwatchesBox" class="hidden mt-3.5 p-4 rounded-2xl bg-gradient-to-r from-pink-50/80 via-purple-50/80 to-emerald-50/80 border border-purple-200/80">
+                        <div id="lblPastelSwatchesTitle" class="text-xs font-extrabold text-zinc-800 mb-2.5">Pick a Pastel Shade</div>
+                        <div id="pastelSwatchesRow" class="flex flex-wrap items-center gap-3"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. KEYCHAIN SECTION (All, Flower, Animal, Cartoon + ₹20 to ₹300 price tiers + square/empty photo slots) -->
+            <div id="panel-keychain" class="hidden space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 id="lblKeychainHeading" class="text-lg sm:text-xl font-extrabold text-zinc-900 break-words">Keychains</h3>
+                    <span id="keychainPriceBadge" class="px-3.5 py-1 rounded-full bg-pink-100 text-pink-900 text-xs sm:text-sm font-extrabold">₹20 – ₹300</span>
+                </div>
+
+                <!-- Type Filter Pills -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <span id="lblKcTypeFilter" class="text-xs font-extrabold text-zinc-600 mr-1">Type:</span>
+                    <button type="button" id="kcType-all" onclick="setKeychainType('all')" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold border transition">All</button>
+                    <button type="button" id="kcType-flower" onclick="setKeychainType('flower')" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold border transition">Flower</button>
+                    <button type="button" id="kcType-animal" onclick="setKeychainType('animal')" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold border transition">Animal</button>
+                    <button type="button" id="kcType-cartoon" onclick="setKeychainType('cartoon')" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold border transition">Cartoon</button>
+                </div>
+
+                <!-- Price Range Filter (₹20 to ₹300) -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <span id="lblKcPriceFilter" class="text-xs font-extrabold text-zinc-600 mr-1">Price:</span>
+                    <button type="button" id="kcPrice-all" onclick="setKeychainPriceFilter('all')" class="px-3 py-1.5 rounded-full text-xs font-extrabold border transition">₹20–₹300</button>
+                    <button type="button" id="kcPrice-under100" onclick="setKeychainPriceFilter('under100')" class="px-3 py-1.5 rounded-full text-xs font-extrabold border transition">₹20–₹99</button>
+                    <button type="button" id="kcPrice-100to199" onclick="setKeychainPriceFilter('100to199')" class="px-3 py-1.5 rounded-full text-xs font-extrabold border transition">₹100–₹199</button>
+                    <button type="button" id="kcPrice-200to300" onclick="setKeychainPriceFilter('200to300')" class="px-3 py-1.5 rounded-full text-xs font-extrabold border transition">₹200–₹300</button>
+                </div>
+
+                <div id="keychainCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+
+            <!-- 3. EARRINGS SECTION -->
+            <div id="panel-earrings" class="hidden space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 id="lblEarringsHeading" class="text-lg sm:text-xl font-extrabold text-zinc-900 break-words">Earrings</h3>
+                </div>
+                <div id="earringsCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+
+            <!-- 4. BRACELETS SECTION -->
+            <div id="panel-bracelets" class="hidden space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 id="lblBraceletsHeading" class="text-lg sm:text-xl font-extrabold text-zinc-900 break-words">Bracelets</h3>
+                </div>
+                <div id="braceletsCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+        </section>
+
+        <!-- Checkout, Payment Methods & WhatsApp Order Summary -->
+        <section class="studio-surface rounded-3xl p-5 sm:p-6 space-y-5">
+            <div>
+                <span id="lblStep3Kicker" class="text-xs font-extrabold uppercase tracking-wider text-purple-600">03 • Checkout</span>
+                <h2 id="lblCheckoutHeading" class="text-lg sm:text-xl font-extrabold text-zinc-900 break-words mt-0.5">Order Summary & Payment</h2>
+            </div>
+
+            <!-- Payment Methods: Cash on Delivery & Pay on Delivery (Scan QR at Pickup) -->
+            <div class="min-w-0">
+                <label id="lblPaymentHeading" class="block text-xs font-extrabold uppercase tracking-wider text-zinc-600 mb-2.5">Payment Method</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button type="button" id="payBtn-cod" onclick="selectPaymentMethod('cod')" class="min-w-0 overflow-hidden p-3.5 rounded-2xl border-2 text-left transition flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-money-bill-wave"></i>
+                        </span>
+                        <span id="lblPayCod" class="font-extrabold text-xs sm:text-sm text-zinc-900 break-words min-w-0">Cash on Delivery</span>
+                    </button>
+
+                    <button type="button" id="payBtn-qr" onclick="selectPaymentMethod('qr')" class="min-w-0 overflow-hidden p-3.5 rounded-2xl border-2 text-left transition flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-qrcode"></i>
+                        </span>
+                        <span id="lblPayQr" class="font-extrabold text-xs sm:text-sm text-zinc-900 break-words min-w-0">Pay on Delivery (Scan QR at Pickup)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Customer Name & Note -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="min-w-0">
+                    <label id="lblCustName" class="block text-xs font-bold text-zinc-700 mb-1">Your Name</label>
+                    <input type="text" id="inputCustName" oninput="state.customerName = this.value" placeholder="Enter your name" class="w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-purple-200 bg-white text-xs sm:text-sm font-medium focus:outline-none focus:border-purple-500">
+                </div>
+                <div class="min-w-0">
+                    <label id="lblCustNote" class="block text-xs font-bold text-zinc-700 mb-1">Note (Optional)</label>
+                    <input type="text" id="inputCustNote" oninput="state.customerNote = this.value" placeholder="Any extra note..." class="w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-purple-200 bg-white text-xs sm:text-sm font-medium focus:outline-none focus:border-purple-500">
+                </div>
+            </div>
+
+            <!-- Summary Card -->
+            <div class="p-4 rounded-2xl bg-gradient-to-r from-pink-50/75 via-purple-50/75 to-emerald-50/75 border border-purple-200/70 space-y-2 min-w-0">
+                <div class="flex justify-between gap-3 text-xs sm:text-sm min-w-0">
+                    <span id="lblSumPickup" class="text-zinc-600 font-semibold shrink-0">Pickup / Area:</span>
+                    <span id="valSumPickup" class="font-bold text-zinc-900 text-right break-words min-w-0">—</span>
+                </div>
+                <div class="flex justify-between gap-3 text-xs sm:text-sm min-w-0">
+                    <span id="lblSumItem" class="text-zinc-600 font-semibold shrink-0">Item:</span>
+                    <span id="valSumItem" class="font-bold text-zinc-900 text-right break-words min-w-0">—</span>
+                </div>
+                <div id="sumDetailRow" class="hidden flex justify-between gap-3 text-xs text-zinc-700 pt-1 border-t border-purple-200/60 min-w-0">
+                    <span id="lblSumDetail" class="font-semibold shrink-0">Customization:</span>
+                    <span id="valSumDetail" class="font-medium text-right break-words min-w-0"></span>
+                </div>
+                <div class="flex justify-between gap-3 text-xs sm:text-sm pt-1 border-t border-purple-200/60 min-w-0">
+                    <span id="lblSumPayment" class="text-zinc-600 font-semibold shrink-0">Payment:</span>
+                    <span id="valSumPayment" class="font-bold text-zinc-900 text-right break-words min-w-0">Cash on Delivery</span>
+                </div>
+                <div class="flex justify-between items-center gap-3 pt-2.5 border-t border-purple-200">
+                    <span id="lblSumTotal" class="font-extrabold text-sm sm:text-base text-zinc-900 shrink-0">Total:</span>
+                    <span id="valSumTotal" class="text-xl sm:text-2xl font-extrabold bg-gradient-to-r from-pink-600 via-purple-600 to-emerald-600 bg-clip-text text-transparent break-words">₹79</span>
+                </div>
+            </div>
+
+            <!-- In-page Status Message Box (replaces alert()) -->
+            <div id="statusMessageBox" class="hidden p-3.5 rounded-2xl text-xs font-bold bg-purple-100 text-purple-950 border border-purple-300 break-words"></div>
+
+            <!-- WhatsApp Order Button -->
+            <button type="button" onclick="submitWhatsAppOrder()" class="w-full py-3.5 px-5 rounded-2xl pastel-cta text-white font-extrabold text-sm sm:text-base shadow-md shadow-purple-500/20 transition flex items-center justify-center gap-2">
+                <i class="fa-brands fa-whatsapp text-lg"></i>
+                <span id="lblWhatsAppBtn">Order on WhatsApp</span>
+            </button>
+        </section>
+    </main>
+
+    <script>
+        // --- SELF-PICKUP LANDMARKS ---
+        const PICKUP_SPOTS = {
+            jiaganj: [
+                { id: "jg-churi-patti", en: "Churi Patti", bn: "ছুরি পট্টি" },
+                { id: "jg-hater-math", en: "Hater Math", bn: "হাটের মাঠ" },
+                { id: "jg-singi-bagan", en: "Singi Bagan", bn: "সিঙ্গি বাগান" },
+                { id: "jg-bhattapara", en: "Bhattapara", bn: "ভট্টপাড়া" },
+                { id: "jg-sadarghat", en: "Sadarghat", bn: "সদরঘাট" },
+                { id: "jg-nimtala-ghat", en: "Nimtala Ghat", bn: "নিমতলা ঘাট" },
+                { id: "jg-sadhakbag", en: "Sadhakbag", bn: "সাধকবাগ" },
+                { id: "jg-lebu-bagan", en: "Lebu Bagan", bn: "লেবু বাগান" },
+                { id: "jg-phultala", en: "Phultala Bus Stand", bn: "ফুলতলা বাস স্ট্যান্ড" },
+                { id: "jg-rbshs", en: "Raja Bijoy Singh Vidyamandir", bn: "রাজা বিজয় সিংহ বিদ্যামন্দির" },
+                { id: "jg-bagdahara", en: "Bagdahara", bn: "বাগডহরা" },
+                { id: "jg-amaipara", en: "Amaipara Kali Mandir", bn: "আমাইপাড়া কালী মন্দির" }
+            ],
+            azimganj: [
+                { id: "az-sadarghat", en: "Sadarghat", bn: "সদরঘাট" },
+                { id: "az-nimtala-ghat", en: "Nimtala Ghat", bn: "নিমতলা ঘাট" }
+            ]
+        };
+
+        // --- BOUQUET FLOWERS (5 named flowers + 6th "Other" cube card) ---
+        const BOUQUET_FLOWERS = [
+            { id: "rose", en: "Rose", bn: "রোজ", emoji: "🌹" },
+            { id: "sunflower", en: "Sunflower", bn: "সানফ্লাওয়ার", emoji: "🌻" },
+            { id: "tulip", en: "Tulip", bn: "টিউলিপ", emoji: "🌷" },
+            { id: "lily", en: "Lily", bn: "লিলি", emoji: "🪷" },
+            { id: "daisy", en: "Daisy", bn: "ডেইজি", emoji: "🌼" },
+            { id: "other", en: "Other", bn: "আদার", emoji: "✿", isOther: true }
+        ];
+
+        // --- WRAPPING & THEMES ---
+        const BOUQUET_THEMES = [
+            { id: "pastel", en: "Pastel Color Theme", bn: "প্যাস্টেল কালার থিম", price: 20, emoji: "🎨" },
+            { id: "aesthetic", en: "Aesthetic Wrap", bn: "অ্যাস্থেটিক র‍্যাপ", price: 30, emoji: "✨" },
+            { id: "birthday", en: "Birthday Special", bn: "বার্থডে স্পেশাল", price: 30, emoji: "🎂" },
+            { id: "love", en: "Love Special", bn: "লাভ স্পেশাল", price: 40, emoji: "💖" },
+            { id: "wedding", en: "Wedding & Anniversary Special", bn: "ওয়েডিং অ্যান্ড অ্যানিভার্সারি স্পেশাল", price: 40, emoji: "💍" }
+        ];
+
+        // --- SINGLE-SHADE PASTEL SWATCHES (revealed when Pastel Color Theme is selected) ---
+        const PASTEL_SWATCHES = [
+            { id: "pastel-pink", en: "Pastel Pink", bn: "প্যাস্টেল পিঙ্ক", hex: "#fbcfe8" },
+            { id: "pastel-lavender", en: "Lavender Mist", bn: "ল্যাভেন্ডার মিস্ট", hex: "#e9d5ff" },
+            { id: "pastel-mint", en: "Mint Cream", bn: "মিন্ট ক্রিম", hex: "#bbf7d0" },
+            { id: "pastel-sky", en: "Sky Ice", bn: "স্কাই আইস", hex: "#bae6fd" },
+            { id: "pastel-peach", en: "Peach Butter", bn: "পিচ বাটার", hex: "#fed7aa" },
+            { id: "pastel-lemon", en: "Lemon Sorbet", bn: "লেমন সরবেট", hex: "#fef08a" }
+        ];
+
+        // --- KEYCHAINS (₹20 to ₹300, Flower / Animal / Cartoon) ---
+        const KEYCHAINS_DATA = [
+            { id: "kc-1", slotKey: "kc_1", type: "flower", en: "Mini Petal Charm", bn: "মিনি পেটাল চার্ম", price: 20, emoji: "🌸" },
+            { id: "kc-2", slotKey: "kc_2", type: "animal", en: "Pocket Bunny", bn: "পকেট বানি", price: 65, emoji: "🐰" },
+            { id: "kc-3", slotKey: "kc_3", type: "cartoon", en: "Chibi Star Buddy", bn: "চিবি স্টার বাডি", price: 95, emoji: "⭐" },
+            { id: "kc-4", slotKey: "kc_4", type: "flower", en: "Blooming Bouquet Charm", bn: "ব্লুমিং বুকে চার্ম", price: 145, emoji: "💐" },
+            { id: "kc-5", slotKey: "kc_5", type: "animal", en: "Cozy Bear Duo", bn: "কোজি বিয়ার ডুও", price: 210, emoji: "🧸" },
+            { id: "kc-6", slotKey: "kc_6", type: "cartoon", en: "Deluxe Character Keychain", bn: "ডিলাক্স ক্যারেক্টার কি-চেইন", price: 300, emoji: "🎀" }
+        ];
+
+        // --- EARRINGS ---
+        const EARRINGS_DATA = [
+            { id: "er-1", slotKey: "er_1", en: "Blush Butterfly Studs", bn: "ব্লাশ বাটারফ্লাই স্টাডস", price: 89, emoji: "🦋" },
+            { id: "er-2", slotKey: "er_2", en: "Lilac Blossom Drops", bn: "ল্যাভেন্ডার ব্লসম ড্রপস", price: 129, emoji: "🪻" },
+            { id: "er-3", slotKey: "er_3", en: "Pastel Pearl Hoops", bn: "প্যাস্টেল পার্ল হুপস", price: 159, emoji: "🫧" }
+        ];
+
+        // --- BRACELETS ---
+        const BRACELETS_DATA = [
+            { id: "br-1", slotKey: "br_1", en: "Daisy Charm Bracelet", bn: "ডেইজি চার্ম ব্রেসলেট", price: 99, emoji: "🌼" },
+            { id: "br-2", slotKey: "br_2", en: "Pastel Bead & Ribbon Band", bn: "প্যাস্টেল বিড অ্যান্ড রিবন ব্যান্ড", price: 139, emoji: "🎀" },
+            { id: "br-3", slotKey: "br_3", en: "Dreamy Charm Bracelet", bn: "ড্রিমি চার্ম ব্রেসলেট", price: 179, emoji: "✨" }
+        ];
+
+        // --- TRANSLATIONS (English default, Bengali toggle) ---
+        const COPY = {
+            en: {
+                ownerModeBtn: "Owner Mode",
+                customerViewBtn: "Customer View",
+                ownerPanelTitle: "Owner Studio — Edit Prices, Photos & WhatsApp",
+                ownerPanelDesc: "Click the camera icon on any card to upload photos, edit bouquet/item prices, set your WhatsApp order number, and switch to Customer View before sharing your link.",
+                switchToCustomer: "Switch to Customer View",
+                resetData: "Reset Saved Data",
+                waPhone: "WhatsApp Number (with country code)",
+                singlePrice: "Single Bouquet Price (₹)",
+                doublePrice: "Double Bouquet Price (₹)",
+                multiMaxPrice: "Multiple Tier Max Price (₹, up to 379)",
+                heroTag: "Craftoria Studio • Small-Batch Handmade Crafts",
+                heroTitle: "Bespoke pipe cleaner bouquets & charms made to feel effortless.",
+                heroSub: "Select your self-pickup spot, customize your piece with live pricing, and pay at pickup with Cash or QR scan.",
+                step1Kicker: "01 • Pickup & Area",
+                step1Title: "Choose Location",
+                locJiaganj: "Jiaganj",
+                locAzimganj: "Azimganj",
+                locOther: "Other",
+                jiaganjNote: "Self-pickup spots in Jiaganj — come to your chosen spot for pickup:",
+                azimganjNote: "Self-pickup spots in Azimganj — come to your chosen spot for pickup:",
+                otherNote: "Enter your area or pickup/delivery location below:",
+                customAreaLabel: "Enter your area or pickup/delivery location",
+                customAreaPlaceholder: "Write your area or landmark...",
+                step2Kicker: "02 • Collection",
+                step2Title: "Select a Category",
+                catBouquet: "Flower Bouquet",
+                catKeychain: "Keychain",
+                catEarrings: "Earrings",
+                catBracelets: "Bracelets",
+                bouquetHeading: "Flower Bouquet Builder",
+                bouquetTierHeading: "Bouquet Tier (Max ₹379)",
+                flowersHeading: "Flowers & Quantities",
+                themeHeading: "Wrapping & Theme",
+                pastelSwatchesTitle: "Pick a Pastel Shade",
+                otherPlaceholder: "Type custom flower name(s)...",
+                keychainHeading: "Keychains",
+                kcTypeFilter: "Type:",
+                kcPriceFilter: "Price:",
+                earringsHeading: "Earrings",
+                braceletsHeading: "Bracelets",
+                step3Kicker: "03 • Checkout",
+                checkoutHeading: "Order Summary & Payment",
+                paymentHeading: "Payment Method",
+                payCod: "Cash on Delivery",
+                payQr: "Pay on Delivery (Scan QR at Pickup)",
+                custName: "Your Name",
+                custNamePlaceholder: "Enter your name",
+                custNote: "Note (Optional)",
+                custNotePlaceholder: "Any extra note...",
+                sumPickup: "Pickup / Area:",
+                sumItem: "Item:",
+                sumDetail: "Customization:",
+                sumPayment: "Payment:",
+                sumTotal: "Total:",
+                whatsappBtn: "Order on WhatsApp",
+                tierSingle: "Single",
+                tierSingleSub: "1-flower bouquet",
+                tierDouble: "Double",
+                tierDoubleSub: "2-flower bouquet",
+                tierMultiple: "Multiple",
+                tierMultipleSub: "Scales up to ₹379 by flower count",
+                selectItem: "Select",
+                selectedItem: "Selected",
+                emptySlotText: "Photo Slot",
+                flowerCountText: (n) => `${n} flower${n === 1 ? "" : "s"}`,
+                noWaConfigured: "Add your WhatsApp number in Owner Mode first to send a direct WhatsApp order.",
+                openingWa: "Opening WhatsApp with your order summary..."
+            },
+            bn: {
+                ownerModeBtn: "ওনার মোড",
+                customerViewBtn: "কাস্টমার ভিউ",
+                ownerPanelTitle: "ওনার স্টুডিও — দাম, ছবি ও হোয়াটসঅ্যাপ সেটিংস",
+                ownerPanelDesc: "বক্সের ক্যামেরা আইকনে ক্লিক করে ছবি আপলোড করো, দাম ও হোয়াটসঅ্যাপ নাম্বার সেট করো, আর লিংক শেয়ার করার আগে কাস্টমার ভিউতে যাও।",
+                switchToCustomer: "কাস্টমার ভিউতে যাও",
+                resetData: "সেভ ডেটা রিসেট",
+                waPhone: "হোয়াটসঅ্যাপ নাম্বার (কান্ট্রি কোডসহ)",
+                singlePrice: "সিঙ্গেল বুকে দাম (₹)",
+                doublePrice: "ডাবল বুকে দাম (₹)",
+                multiMaxPrice: "মাল্টিপল সর্বোচ্চ দাম (₹, সর্বোচ্চ ৩৭৯)",
+                heroTag: "ক্রাফটোরিয়া স্টুডিও • হ্যান্ডমেড বুটিক কালেকশন",
+                heroTitle: "তোমার বিশেষ মুহূর্তের জন্য যত্নে গড়া হাতের কাজ।",
+                heroSub: "নিজের পিকআপ স্পট বেছে নাও, পছন্দমতো কাস্টমাইজ করো আর পিকআপের সময় ক্যাশ বা QR স্ক্যানে পেমেন্ট করো।",
+                step1Kicker: "০১ • পিকআপ ও এলাকা",
+                step1Title: "লোকেশন বেছে নাও",
+                locJiaganj: "জিয়াগঞ্জ",
+                locAzimganj: "আজিমগঞ্জ",
+                locOther: "আদার",
+                jiaganjNote: "জিয়াগঞ্জের সেলফ-পিকআপ পয়েন্ট — নির্দিষ্ট জায়গায় এসে পিকআপ করতে হবে:",
+                azimganjNote: "আজিমগঞ্জের সেলফ-পিকআপ পয়েন্ট — নির্দিষ্ট জায়গায় এসে পিকআপ করতে হবে:",
+                otherNote: "তোমার এলাকা বা লোকেশন নিচে লিখে দাও:",
+                customAreaLabel: "তোমার এলাকা বা লোকেশন লেখো",
+                customAreaPlaceholder: "এলাকা বা জায়গার নাম লেখো...",
+                step2Kicker: "০২ • কালেকশন",
+                step2Title: "ক্যাটাগরি বেছে নাও",
+                catBouquet: "ফ্লাওয়ার বুকে",
+                catKeychain: "কি-চেইন",
+                catEarrings: "ইয়াররিং",
+                catBracelets: "ব্রেসলেট",
+                bouquetHeading: "ফ্লাওয়ার বুকে বিল্ডার",
+                bouquetTierHeading: "বুকে টিয়ার (সর্বোচ্চ ₹৩৭৯)",
+                flowersHeading: "ফুল ও কোয়ান্টিটি",
+                themeHeading: "র‍্যাপিং ও থিম",
+                pastelSwatchesTitle: "একটি প্যাস্টেল শেড বেছে নাও",
+                otherPlaceholder: "নিজের পছন্দের ফুলের নাম লেখো...",
+                keychainHeading: "কি-চেইন",
+                kcTypeFilter: "টাইপ:",
+                kcPriceFilter: "দাম:",
+                earringsHeading: "ইয়াররিং",
+                braceletsHeading: "ব্রেসলেট",
+                step3Kicker: "০৩ • চেকআউট",
+                checkoutHeading: "অর্ডার সামারি ও পেমেন্ট",
+                paymentHeading: "পেমেন্ট মেথড",
+                payCod: "ক্যাশ অন ডেলিভারি",
+                payQr: "পে অন ডেলিভারি (পিকআপে QR স্ক্যান)",
+                custName: "তোমার নাম",
+                custNamePlaceholder: "তোমার নাম লেখো",
+                custNote: "নোট (ঐচ্ছিক)",
+                custNotePlaceholder: "অতিরিক্ত কিছু লেখার থাকলে...",
+                sumPickup: "পিকআপ / এলাকা:",
+                sumItem: "আইটেম:",
+                sumDetail: "কাস্টমাইজেশন:",
+                sumPayment: "পেমেন্ট:",
+                sumTotal: "মোট দাম:",
+                whatsappBtn: "হোয়াটসঅ্যাপে অর্ডার করো",
+                tierSingle: "সিঙ্গেল",
+                tierSingleSub: "১টি ফুলের বুকে",
+                tierDouble: "ডাবল",
+                tierDoubleSub: "২টি ফুলের বুকে",
+                tierMultiple: "মাল্টিপল",
+                tierMultipleSub: "ফুলের সংখ্যা অনুযায়ী ₹৩৭৯ পর্যন্ত",
+                selectItem: "সিলেক্ট",
+                selectedItem: "সিলেক্টেড",
+                emptySlotText: "ছবির ঘর",
+                flowerCountText: (n) => `${n}টি ফুল`,
+                noWaConfigured: "সরাসরি হোয়াটসঅ্যাপে অর্ডার পাঠাতে আগে ওনার মোডে হোয়াটসঅ্যাপ নাম্বার সেট করো।",
+                openingWa: "তোমার অর্ডার সামারি নিয়ে হোয়াটসঅ্যাপ খোলা হচ্ছে..."
+            }
+        };
+
+        const STORAGE_KEY = "craftoria_genz_boutique_state_v1";
+
+        // Detect ?view=customer or #customer for clean Customer View links
+        function resolveInitialView() {
+            const hash = (window.location.hash || "").toLowerCase();
+            const searchParams = new URLSearchParams(window.location.search);
+            const viewQuery = (searchParams.get("view") || "").toLowerCase();
+            const isCustomerLink = hash === "#customer" || viewQuery === "customer";
+            const isOwnerHash = !isCustomerLink && hash === "#owner";
+            return { isCustomerLink, isOwnerHash };
+        }
+
+        const initView = resolveInitialView();
+
+        const state = {
+            lang: "en",
+            lockedCustomerView: initView.isCustomerLink,
+            ownerMode: initView.isOwnerHash,
+            pendingUploadSlot: null,
+            whatsappNumber: "",
+            prices: {
+                single: 79,
+                double: 129,
+                multiMax: 379,
+                itemOverrides: {}
+            },
+            photos: {},
+            locationGroup: "jiaganj",
+            pickupSpot: "Jiaganj — Churi Patti",
+            customArea: "",
+            category: "bouquet",
+            bouquetTier: "single",
+            flowerQty: {
+                rose: 1,
+                sunflower: 0,
+                tulip: 0,
+                lily: 0,
+                daisy: 0,
+                other: 0
+            },
+            otherFlowerName: "",
+            themeId: null,
+            pastelShadeId: "pastel-pink",
+            kcTypeFilter: "all",
+            kcPriceFilter: "all",
+            selectedKeychainId: "kc-1",
+            selectedEarringId: "er-1",
+            selectedBraceletId: "br-1",
+            paymentMethod: "cod",
+            customerName: "",
+            customerNote: ""
+        };
+
+        function txt(key, ...args) {
+            const pack = COPY[state.lang] || COPY.en;
+            const val = pack[key];
+            return typeof val === "function" ? val(...args) : val;
+        }
+
+        function loadSavedStoreData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (typeof parsed.whatsappNumber === "string") state.whatsappNumber = parsed.whatsappNumber;
+                if (parsed.prices) {
+                    state.prices.single = Math.min(379, Math.max(1, Number(parsed.prices.single) || 79));
+                    state.prices.double = Math.min(379, Math.max(1, Number(parsed.prices.double) || 129));
+                    state.prices.multiMax = Math.min(379, Math.max(1, Number(parsed.prices.multiMax) || 379));
+                    if (parsed.prices.itemOverrides && typeof parsed.prices.itemOverrides === "object") {
+                        state.prices.itemOverrides = parsed.prices.itemOverrides;
+                    }
+                }
+                if (parsed.photos && typeof parsed.photos === "object") {
+                    state.photos = parsed.photos;
+                }
+            } catch (err) {
+                // Ignore storage errors gracefully
+            }
+        }
+
+        function persistStoreData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    whatsappNumber: state.whatsappNumber,
+                    prices: state.prices,
+                    photos: state.photos
+                }));
+            } catch (err) {
+                showStatusBox("Storage quota reached for large images.");
+            }
+        }
+
+        function showStatusBox(msg) {
+            const box = document.getElementById("statusMessageBox");
+            box.textContent = msg;
+            box.classList.remove("hidden");
+        }
+
+        function hideStatusBox() {
+            document.getElementById("statusMessageBox").classList.add("hidden");
+        }
+
+        // --- LANGUAGE SWITCHER (English | বাংলা) ---
+        function setLanguage(langCode) {
+            state.lang = langCode === "bn" ? "bn" : "en";
+            document.documentElement.lang = state.lang;
+            renderAll();
+        }
+
+        // --- OWNER MODE vs CUSTOMER VIEW ---
+        function toggleOwnerMode() {
+            if (state.lockedCustomerView) return;
+            state.ownerMode = !state.ownerMode;
+            syncOwnerUI();
+            renderAll();
+        }
+
+        function openCustomerView() {
+            state.lockedCustomerView = true;
+            state.ownerMode = false;
+            try {
+                history.replaceState(null, "", "#customer");
+            } catch (e) {
+                window.location.hash = "customer";
+            }
+            syncOwnerUI();
+            renderAll();
+        }
+
+        function syncOwnerUI() {
+            const headerControls = document.getElementById("ownerHeaderControls");
+            const studioPanel = document.getElementById("ownerStudioPanel");
+            const ownerBtn = document.getElementById("btnOwnerMode");
+
+            if (state.lockedCustomerView) {
+                headerControls.classList.add("hidden");
+                studioPanel.classList.add("hidden");
+                return;
+            }
+
+            headerControls.classList.remove("hidden");
+            studioPanel.classList.toggle("hidden", !state.ownerMode);
+
+            if (state.ownerMode) {
+                ownerBtn.className = "px-3.5 py-2 rounded-full text-xs font-extrabold pastel-cta text-white transition flex items-center gap-1.5 shadow-xs";
+            } else {
+                ownerBtn.className = "px-3.5 py-2 rounded-full text-xs font-extrabold border border-purple-200 bg-white hover:bg-purple-50 text-zinc-800 transition flex items-center gap-1.5";
+            }
+        }
+
+        function saveOwnerConfig() {
+            if (state.lockedCustomerView) return;
+            state.whatsappNumber = document.getElementById("inputWaPhone").value.trim();
+            state.prices.single = Math.min(379, Math.max(1, Number(document.getElementById("inputSinglePrice").value) || 79));
+            state.prices.double = Math.min(379, Math.max(1, Number(document.getElementById("inputDoublePrice").value) || 129));
+            state.prices.multiMax = Math.min(379, Math.max(1, Number(document.getElementById("inputMultiMaxPrice").value) || 379));
+            persistStoreData();
+            renderAll();
+        }
+
+        function editCatalogItemPrice(itemId, newVal) {
+            if (state.lockedCustomerView || !state.ownerMode) return;
+            const parsed = Math.max(1, Number(newVal) || 1);
+            state.prices.itemOverrides[itemId] = parsed;
+            persistStoreData();
+            renderSummaryAndCheckout();
+        }
+
+        function resetStoreData() {
+            if (state.lockedCustomerView) return;
+            state.whatsappNumber = "";
+            state.prices = { single: 79, double: 129, multiMax: 379, itemOverrides: {} };
+            state.photos = {};
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+            } catch (e) {}
+            syncOwnerInputs();
+            renderAll();
+        }
+
+        function syncOwnerInputs() {
+            document.getElementById("inputWaPhone").value = state.whatsappNumber;
+            document.getElementById("inputSinglePrice").value = state.prices.single;
+            document.getElementById("inputDoublePrice").value = state.prices.double;
+            document.getElementById("inputMultiMaxPrice").value = state.prices.multiMax;
+        }
+
+        function triggerPhotoUpload(slotKey, event) {
+            if (event) event.stopPropagation();
+            if (state.lockedCustomerView || !state.ownerMode) return;
+            state.pendingUploadSlot = slotKey;
+            const fileInput = document.getElementById("ownerPhotoFileInput");
+            fileInput.value = "";
+            fileInput.click();
+        }
+
+        function handleOwnerPhotoSelected(event) {
+            const file = event.target.files && event.target.files[0];
+            const slotKey = state.pendingUploadSlot;
+            if (!file || !slotKey) return;
+
+            const reader = new FileReader();
+            reader.onload = function (loadEvent) {
+                state.photos[slotKey] = loadEvent.target.result;
+                persistStoreData();
+                renderAll();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Renders a square cube frame: empty slot by default, uploaded image if set, camera upload trigger only in Owner Mode
+        function renderCubeFrame(slotKey, fallbackEmoji) {
+            const uploadedSrc = state.photos[slotKey];
+            const canEditPhoto = !state.lockedCustomerView && state.ownerMode;
+
+            const cameraTrigger = canEditPhoto
+                ? `<button type="button" onclick="triggerPhotoUpload('${slotKey}', event)" aria-label="Upload photo" class="absolute bottom-2 right-2 z-10 w-8 h-8 rounded-full bg-zinc-900/85 hover:bg-purple-700 text-white flex items-center justify-center shadow-sm transition">
+                       <i class="fa-solid fa-camera text-xs"></i>
+                   </button>`
+                : "";
+
+            if (uploadedSrc) {
+                return `
+                    <div class="relative aspect-square w-full rounded-2xl overflow-hidden bg-purple-50 border border-purple-200/80">
+                        <img src="${uploadedSrc}" alt="" class="w-full h-full object-cover">
+                        ${cameraTrigger}
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="relative aspect-square w-full rounded-2xl cube-photo-empty flex flex-col items-center justify-center p-2 text-center">
+                    <span class="text-2xl mb-1 select-none">${fallbackEmoji}</span>
+                    <span class="text-[11px] font-bold text-purple-900/75 break-words">${txt("emptySlotText")}</span>
+                    ${cameraTrigger}
+                </div>
+            `;
+        }
+
+        // --- LOCATION & PICKUP LOGIC ---
+        function selectLocationGroup(group) {
+            state.locationGroup = group;
+            if (group === "jiaganj") {
+                const first = PICKUP_SPOTS.jiaganj[0];
+                state.pickupSpot = `Jiaganj — ${first.en}`;
+            } else if (group === "azimganj") {
+                const first = PICKUP_SPOTS.azimganj[0];
+                state.pickupSpot = `Azimganj — ${first.en}`;
+            } else {
+                state.pickupSpot = state.customArea.trim() || "";
+            }
+            renderLocationSection();
+            renderSummaryAndCheckout();
+        }
+
+        function choosePickupSpot(groupLabel, spotEnglishName) {
+            state.pickupSpot = `${groupLabel} — ${spotEnglishName}`;
+            renderPickupSpots();
+            renderSummaryAndCheckout();
+        }
+
+        function updateCustomArea(val) {
+            state.customArea = val;
+            state.pickupSpot = val.trim();
+            renderSummaryAndCheckout();
+        }
+
+        function renderLocationSection() {
+            const groups = ["jiaganj", "azimganj", "other"];
+            groups.forEach(g => {
+                const btn = document.getElementById(`locBtn-${g}`);
+                const active = state.locationGroup === g;
+                btn.className = active
+                    ? "min-w-0 overflow-hidden py-3 px-3 rounded-2xl border-2 border-purple-600 pastel-cta text-white font-extrabold text-xs sm:text-sm transition truncate shadow-xs"
+                    : "min-w-0 overflow-hidden py-3 px-3 rounded-2xl border-2 border-purple-200/80 bg-white hover:border-purple-400 text-zinc-900 font-extrabold text-xs sm:text-sm transition truncate";
+            });
+
+            renderPickupSpots();
+        }
+
+        function renderPickupSpots() {
+            const noteEl = document.getElementById("lblPickupInstruction");
+            const listEl = document.getElementById("pickupSpotsList");
+            const otherBox = document.getElementById("otherAreaInputBox");
+
+            if (state.locationGroup === "other") {
+                noteEl.textContent = txt("otherNote");
+                listEl.innerHTML = "";
+                listEl.classList.add("hidden");
+                otherBox.classList.remove("hidden");
+                return;
+            }
+
+            otherBox.classList.add("hidden");
+            listEl.classList.remove("hidden");
+
+            const isJiaganj = state.locationGroup === "jiaganj";
+            const groupTitle = isJiaganj ? (state.lang === "bn" ? "জিয়াগঞ্জ" : "Jiaganj") : (state.lang === "bn" ? "আজিমগঞ্জ" : "Azimganj");
+            noteEl.textContent = isJiaganj ? txt("jiaganjNote") : txt("azimganjNote");
+
+            const spots = isJiaganj ? PICKUP_SPOTS.jiaganj : PICKUP_SPOTS.azimganj;
+            listEl.innerHTML = spots.map(spot => {
+                const fullValue = `${isJiaganj ? "Jiaganj" : "Azimganj"} — ${spot.en}`;
+                const isSelected = state.pickupSpot === fullValue;
+                const displayName = state.lang === "bn" ? spot.bn : spot.en;
+                return `
+                    <button type="button" onclick="choosePickupSpot('${isJiaganj ? "Jiaganj" : "Azimganj"}', '${spot.en}')" class="min-w-0 overflow-hidden px-3 py-2.5 rounded-xl border text-left text-xs font-bold transition flex items-center justify-between gap-2 ${
+                        isSelected
+                            ? "border-purple-600 bg-purple-600 text-white shadow-2xs"
+                            : "border-purple-200/80 bg-white hover:border-purple-400 text-zinc-800"
+                    }">
+                        <span class="break-words min-w-0">${displayName}</span>
+                        <span class="text-[10px] opacity-80 shrink-0">${groupTitle}</span>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        // --- CATEGORY SELECTION ---
+        function selectCategory(cat) {
+            state.category = cat;
+            renderCategorySection();
+            renderWorkspace();
+            renderSummaryAndCheckout();
+        }
+
+        function renderCategorySection() {
+            const cats = ["bouquet", "keychain", "earrings", "bracelets"];
+            cats.forEach(c => {
+                const btn = document.getElementById(`catBtn-${c}`);
+                const isSelected = state.category === c;
+                btn.className = isSelected
+                    ? "min-w-0 overflow-hidden p-4 rounded-2xl border-2 border-purple-600 bg-gradient-to-br from-pink-50 via-purple-50 to-emerald-50 text-left transition shadow-xs"
+                    : "min-w-0 overflow-hidden p-4 rounded-2xl border-2 border-purple-200/80 bg-white hover:border-purple-400 text-left transition";
+            });
+        }
+
+        // --- BOUQUET PRICING (Single, Double, Multiple scaling cleanly up to ₹379 max) ---
+        function getTotalFlowerQty() {
+            return Object.values(state.flowerQty).reduce((sum, q) => sum + (Number(q) || 0), 0);
+        }
+
+        function getBouquetBasePrice() {
+            const maxCap = Math.min(379, Number(state.prices.multiMax) || 379);
+            const singleP = Math.min(maxCap, Number(state.prices.single) || 79);
+            const doubleP = Math.min(maxCap, Math.max(singleP, Number(state.prices.double) || 129));
+
+            if (state.bouquetTier === "single") return singleP;
+            if (state.bouquetTier === "double") return doubleP;
+
+            // Multiple tier scales smoothly from above Double up to maxCap (default ₹379) across 3..8+ stems
+            const count = Math.max(3, getTotalFlowerQty());
+            const span = Math.max(0, maxCap - doubleP);
+            const steps = Math.min(6, count - 2) / 6;
+            return Math.min(maxCap, Math.round(doubleP + span * steps));
+        }
+
+        function getThemeAddonPrice() {
+            if (!state.themeId) return 0;
+            const found = BOUQUET_THEMES.find(th => th.id === state.themeId);
+            return found ? found.price : 0;
+        }
+
+        function selectBouquetTier(tierId) {
+            state.bouquetTier = tierId;
+            if (tierId === "single" && getTotalFlowerQty() !== 1) {
+                state.flowerQty = { rose: 1, sunflower: 0, tulip: 0, lily: 0, daisy: 0, other: 0 };
+            } else if (tierId === "double" && getTotalFlowerQty() < 2) {
+                state.flowerQty = { rose: 1, sunflower: 1, tulip: 0, lily: 0, daisy: 0, other: 0 };
+            } else if (tierId === "multiple" && getTotalFlowerQty() < 3) {
+                state.flowerQty = { rose: 2, sunflower: 1, tulip: 0, lily: 0, daisy: 0, other: 0 };
+            }
+            renderBouquetBuilder();
+            renderSummaryAndCheckout();
+        }
+
+        function adjustFlowerQty(flowerId, delta) {
+            const current = Number(state.flowerQty[flowerId]) || 0;
+            const next = Math.max(0, Math.min(20, current + delta));
+            state.flowerQty[flowerId] = next;
+
+            // Keep tier aligned naturally with flower count while capping at ₹379
+            const total = getTotalFlowerQty();
+            if (total >= 3 && state.bouquetTier !== "multiple") {
+                state.bouquetTier = "multiple";
+            } else if (total === 2 && state.bouquetTier === "single") {
+                state.bouquetTier = "double";
+            } else if (total === 1 && state.bouquetTier === "double") {
+                state.bouquetTier = "single";
+            }
+
+            renderBouquetBuilder();
+            renderSummaryAndCheckout();
+        }
+
+        function updateOtherFlowerName(val) {
+            state.otherFlowerName = val;
+            renderSummaryAndCheckout();
+        }
+
+        function selectBouquetTheme(themeId) {
+            state.themeId = state.themeId === themeId ? null : themeId;
+            renderBouquetBuilder();
+            renderSummaryAndCheckout();
+        }
+
+        function selectPastelShade(shadeId) {
+            state.pastelShadeId = shadeId;
+            renderPastelSwatches();
+            renderSummaryAndCheckout();
+        }
+
+        function renderBouquetBuilder() {
+            const maxCap = Math.min(379, Number(state.prices.multiMax) || 379);
+            const singleP = Math.min(maxCap, Number(state.prices.single) || 79);
+            const doubleP = Math.min(maxCap, Math.max(singleP, Number(state.prices.double) || 129));
+            const totalPrice = getBouquetBasePrice() + getThemeAddonPrice();
+
+            document.getElementById("bouquetPricePill").textContent = `₹${totalPrice}`;
+
+            const tiers = [
+                { id: "single", title: txt("tierSingle"), sub: txt("tierSingleSub"), priceLabel: `₹${singleP}` },
+                { id: "double", title: txt("tierDouble"), sub: txt("tierDoubleSub"), priceLabel: `₹${doubleP}` },
+                { id: "multiple", title: txt("tierMultiple"), sub: txt("tierMultipleSub"), priceLabel: `Up to ₹${maxCap}` }
+            ];
+
+            document.getElementById("bouquetTiersContainer").innerHTML = tiers.map(tr => {
+                const active = state.bouquetTier === tr.id;
+                return `
+                    <button type="button" onclick="selectBouquetTier('${tr.id}')" class="min-w-0 overflow-hidden p-3.5 rounded-2xl border-2 text-left transition ${
+                        active
+                            ? "border-purple-600 bg-gradient-to-br from-pink-50 via-purple-50 to-emerald-50 shadow-2xs"
+                            : "border-purple-200/80 bg-white hover:border-purple-400"
+                    }">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-extrabold text-xs sm:text-sm text-zinc-900 break-words min-w-0">${tr.title}</span>
+                            <span class="text-xs font-extrabold text-purple-700 shrink-0">${tr.priceLabel}</span>
+                        </div>
+                        <p class="text-[11px] text-zinc-600 mt-1 break-words">${tr.sub}</p>
+                    </button>
+                `;
+            }).join("");
+
+            // Total flower count indicator
+            const totalQty = getTotalFlowerQty();
+            document.getElementById("lblTotalFlowerCount").textContent = txt("flowerCountText", totalQty);
+
+            // Square cube flower cards with - / qty / + underneath each cube (5 flowers + 6th "Other" cube)
+            const cubesGrid = document.getElementById("flowerCubesGrid");
+            cubesGrid.innerHTML = BOUQUET_FLOWERS.map(fl => {
+                const qty = Number(state.flowerQty[fl.id]) || 0;
+                const slotKey = `flower_${fl.id}`;
+                const flowerTitle = state.lang === "bn" ? fl.bn : fl.en;
+
+                const otherInputHtml = fl.isOther
+                    ? `<input type="text" value="${escapeAttr(state.otherFlowerName)}" oninput="updateOtherFlowerName(this.value)" placeholder="${escapeAttr(txt("otherPlaceholder"))}" class="mt-2 w-full min-w-0 px-2.5 py-1.5 rounded-xl border border-purple-200 bg-white text-xs font-medium focus:outline-none focus:border-purple-500">`
+                    : "";
+
+                return `
+                    <div class="min-w-0 overflow-hidden p-3 rounded-2xl border-2 transition flex flex-col justify-between ${
+                        qty > 0
+                            ? "border-purple-500 bg-white shadow-2xs"
+                            : "border-purple-200/75 bg-white/90"
+                    }">
+                        <div class="min-w-0">
+                            ${renderCubeFrame(slotKey, fl.emoji)}
+                            <div class="mt-2.5 flex items-center justify-between gap-1 min-w-0">
+                                <span class="font-extrabold text-xs sm:text-sm text-zinc-900 break-words min-w-0">${flowerTitle}</span>
+                                ${qty > 0 ? `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 shrink-0">×${qty}</span>` : ""}
+                            </div>
+                            ${otherInputHtml}
+                        </div>
+
+                        <!-- Cart-style - / qty / + stepper underneath the cube -->
+                        <div class="mt-3 pt-2.5 border-t border-purple-100 flex items-center justify-between gap-1.5">
+                            <button type="button" onclick="adjustFlowerQty('${fl.id}', -1)" aria-label="Decrease ${flowerTitle}" class="w-8 h-8 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-900 font-extrabold text-sm flex items-center justify-center transition shrink-0">
+                                −
+                            </button>
+                            <span class="text-xs sm:text-sm font-extrabold text-zinc-900 tabular-nums px-1">${qty}</span>
+                            <button type="button" onclick="adjustFlowerQty('${fl.id}', 1)" aria-label="Increase ${flowerTitle}" class="w-8 h-8 rounded-xl pastel-cta text-white font-extrabold text-sm flex items-center justify-center transition shrink-0">
+                                +
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            // Wrapping & Theme cards
+            const themesGrid = document.getElementById("themesGrid");
+            themesGrid.innerHTML = BOUQUET_THEMES.map(th => {
+                const selected = state.themeId === th.id;
+                const label = state.lang === "bn" ? th.bn : th.en;
+                return `
+                    <button type="button" onclick="selectBouquetTheme('${th.id}')" class="min-w-0 overflow-hidden p-3 rounded-2xl border-2 text-left transition flex items-center justify-between gap-2 ${
+                        selected
+                            ? "border-purple-600 bg-gradient-to-r from-pink-50 via-purple-50 to-emerald-50"
+                            : "border-purple-200/80 bg-white hover:border-purple-400"
+                    }">
+                        <span class="flex items-center gap-2 min-w-0">
+                            <span class="text-base shrink-0">${th.emoji}</span>
+                            <span class="font-bold text-xs sm:text-sm text-zinc-900 break-words min-w-0">${label}</span>
+                        </span>
+                        <span class="text-xs font-extrabold text-purple-700 shrink-0">+₹${th.price}</span>
+                    </button>
+                `;
+            }).join("");
+
+            renderPastelSwatches();
+        }
+
+        function renderPastelSwatches() {
+            const box = document.getElementById("pastelSwatchesBox");
+            const showSwatches = state.themeId === "pastel";
+            box.classList.toggle("hidden", !showSwatches);
+            if (!showSwatches) return;
+
+            const row = document.getElementById("pastelSwatchesRow");
+            row.innerHTML = PASTEL_SWATCHES.map(sw => {
+                const active = state.pastelShadeId === sw.id;
+                const name = state.lang === "bn" ? sw.bn : sw.en;
+                return `
+                    <button type="button" onclick="selectPastelShade('${sw.id}')" class="pastel-swatch min-w-0 flex items-center gap-2 px-3 py-1.5 rounded-full border border-purple-200 bg-white text-xs font-bold text-zinc-800 transition ${active ? "active border-purple-600" : ""}">
+                        <span class="w-4 h-4 rounded-full border border-black/10 shrink-0" style="background-color:${sw.hex}"></span>
+                        <span class="break-words">${name}</span>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        // --- KEYCHAINS, EARRINGS & BRACELETS ---
+        function getEffectiveItemPrice(itemId, defaultPrice) {
+            const override = state.prices.itemOverrides[itemId];
+            return typeof override === "number" && override > 0 ? override : defaultPrice;
+        }
+
+        function setKeychainType(typeKey) {
+            state.kcTypeFilter = typeKey;
+            renderKeychains();
+        }
+
+        function setKeychainPriceFilter(rangeKey) {
+            state.kcPriceFilter = rangeKey;
+            renderKeychains();
+        }
+
+        function renderKeychains() {
+            const types = ["all", "flower", "animal", "cartoon"];
+            types.forEach(tp => {
+                const btn = document.getElementById(`kcType-${tp}`);
+                const active = state.kcTypeFilter === tp;
+                btn.className = active
+                    ? "px-3.5 py-1.5 rounded-full text-xs font-extrabold border border-purple-600 pastel-cta text-white transition"
+                    : "px-3.5 py-1.5 rounded-full text-xs font-extrabold border border-purple-200 bg-white hover:border-purple-400 text-zinc-800 transition";
+            });
+
+            const ranges = ["all", "under100", "100to199", "200to300"];
+            ranges.forEach(rg => {
+                const btn = document.getElementById(`kcPrice-${rg}`);
+                const active = state.kcPriceFilter === rg;
+                btn.className = active
+                    ? "px-3.5 py-1.5 rounded-full text-xs font-extrabold border border-purple-600 bg-purple-700 text-white transition"
+                    : "px-3.5 py-1.5 rounded-full text-xs font-extrabold border border-purple-200 bg-white hover:border-purple-400 text-zinc-800 transition";
+            });
+
+            const filtered = KEYCHAINS_DATA.filter(kc => {
+                const p = getEffectiveItemPrice(kc.id, kc.price);
+                const matchesType = state.kcTypeFilter === "all" || kc.type === state.kcTypeFilter;
+                let matchesPrice = true;
+                if (state.kcPriceFilter === "under100") matchesPrice = p >= 20 && p <= 99;
+                else if (state.kcPriceFilter === "100to199") matchesPrice = p >= 100 && p <= 199;
+                else if (state.kcPriceFilter === "200to300") matchesPrice = p >= 200 && p <= 300;
+                return matchesType && matchesPrice;
+            });
+
+            const grid = document.getElementById("keychainCardsGrid");
+            grid.innerHTML = filtered.map(kc => {
+                const price = getEffectiveItemPrice(kc.id, kc.price);
+                const selected = state.selectedKeychainId === kc.id;
+                const title = state.lang === "bn" ? kc.bn : kc.en;
+                const ownerPriceEditor = (!state.lockedCustomerView && state.ownerMode)
+                    ? `<div class="mt-2 flex items-center gap-1.5">
+                           <span class="text-[11px] font-bold text-zinc-500">₹</span>
+                           <input type="number" min="20" max="300" value="${price}" onchange="editCatalogItemPrice('${kc.id}', this.value)" class="w-20 px-2 py-1 rounded-lg border border-purple-200 text-xs font-bold">
+                       </div>`
+                    : "";
+
+                return `
+                    <div class="min-w-0 overflow-hidden p-3.5 rounded-2xl border-2 transition flex flex-col justify-between ${
+                        selected
+                            ? "border-purple-600 bg-white shadow-2xs"
+                            : "border-purple-200/80 bg-white/90"
+                    }">
+                        <div class="min-w-0">
+                            ${renderCubeFrame(kc.slotKey, kc.emoji)}
+                            <div class="mt-2.5 flex items-start justify-between gap-2 min-w-0">
+                                <h4 class="font-extrabold text-xs sm:text-sm text-zinc-900 break-words min-w-0">${title}</h4>
+                                <span class="text-xs sm:text-sm font-extrabold text-purple-700 shrink-0">₹${price}</span>
+                            </div>
+                            ${ownerPriceEditor}
+                        </div>
+                        <button type="button" onclick="chooseSingleCatalogItem('keychain', '${kc.id}')" class="mt-3 w-full py-2 px-3 rounded-xl text-xs font-extrabold transition ${
+                            selected
+                                ? "pastel-cta text-white"
+                                : "bg-purple-50 hover:bg-purple-100 text-purple-900"
+                        }">
+                            ${selected ? txt("selectedItem") : txt("selectItem")}
+                        </button>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderSimpleCollection(collection, selectedId, containerId, kind) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = collection.map(item => {
+                const price = getEffectiveItemPrice(item.id, item.price);
+                const selected = selectedId === item.id;
+                const title = state.lang === "bn" ? item.bn : item.en;
+                const ownerPriceEditor = (!state.lockedCustomerView && state.ownerMode)
+                    ? `<div class="mt-2 flex items-center gap-1.5">
+                           <span class="text-[11px] font-bold text-zinc-500">₹</span>
+                           <input type="number" min="1" value="${price}" onchange="editCatalogItemPrice('${item.id}', this.value)" class="w-20 px-2 py-1 rounded-lg border border-purple-200 text-xs font-bold">
+                       </div>`
+                    : "";
+
+                return `
+                    <div class="min-w-0 overflow-hidden p-3.5 rounded-2xl border-2 transition flex flex-col justify-between ${
+                        selected
+                            ? "border-purple-600 bg-white shadow-2xs"
+                            : "border-purple-200/80 bg-white/90"
+                    }">
+                        <div class="min-w-0">
+                            ${renderCubeFrame(item.slotKey, item.emoji)}
+                            <div class="mt-2.5 flex items-start justify-between gap-2 min-w-0">
+                                <h4 class="font-extrabold text-xs sm:text-sm text-zinc-900 break-words min-w-0">${title}</h4>
+                                <span class="text-xs sm:text-sm font-extrabold text-purple-700 shrink-0">₹${price}</span>
+                            </div>
+                            ${ownerPriceEditor}
+                        </div>
+                        <button type="button" onclick="chooseSingleCatalogItem('${kind}', '${item.id}')" class="mt-3 w-full py-2 px-3 rounded-xl text-xs font-extrabold transition ${
+                            selected
+                                ? "pastel-cta text-white"
+                                : "bg-purple-50 hover:bg-purple-100 text-purple-900"
+                        }">
+                            ${selected ? txt("selectedItem") : txt("selectItem")}
+                        </button>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function chooseSingleCatalogItem(kind, itemId) {
+            if (kind === "keychain") state.selectedKeychainId = itemId;
+            else if (kind === "earrings") state.selectedEarringId = itemId;
+            else if (kind === "bracelets") state.selectedBraceletId = itemId;
+            renderWorkspace();
+            renderSummaryAndCheckout();
+        }
+
+        function renderWorkspace() {
+            document.getElementById("panel-bouquet").classList.toggle("hidden", state.category !== "bouquet");
+            document.getElementById("panel-keychain").classList.toggle("hidden", state.category !== "keychain");
+            document.getElementById("panel-earrings").classList.toggle("hidden", state.category !== "earrings");
+            document.getElementById("panel-bracelets").classList.toggle("hidden", state.category !== "bracelets");
+
+            if (state.category === "bouquet") {
+                renderBouquetBuilder();
+            } else if (state.category === "keychain") {
+                renderKeychains();
+            } else if (state.category === "earrings") {
+                renderSimpleCollection(EARRINGS_DATA, state.selectedEarringId, "earringsCardsGrid", "earrings");
+            } else if (state.category === "bracelets") {
+                renderSimpleCollection(BRACELETS_DATA, state.selectedBraceletId, "braceletsCardsGrid", "bracelets");
+            }
+        }
+
+        // --- PAYMENT & SUMMARY ---
+        function selectPaymentMethod(method) {
+            state.paymentMethod = method;
+            renderPaymentAndSummary();
+        }
+
+        function buildOrderDetails() {
+            const pickupText = state.pickupSpot.trim() || (state.lang === "bn" ? "নির্বাচিত নয়" : "Not selected");
+            const paymentText = state.paymentMethod === "qr" ? txt("payQr") : txt("payCod");
+
+            if (state.category === "bouquet") {
+                const total = getBouquetBasePrice() + getThemeAddonPrice();
+                const tierLabel = state.bouquetTier === "single"
+                    ? txt("tierSingle")
+                    : state.bouquetTier === "double"
+                        ? txt("tierDouble")
+                        : txt("tierMultiple");
+
+                const flowerParts = BOUQUET_FLOWERS
+                    .map(fl => {
+                        const q = Number(state.flowerQty[fl.id]) || 0;
+                        if (q <= 0) return null;
+                        const fname = fl.isOther
+                            ? (state.otherFlowerName.trim() || (state.lang === "bn" ? "আদার ফুল" : "Other Flower"))
+                            : (state.lang === "bn" ? fl.bn : fl.en);
+                        return `${fname} ×${q}`;
+                    })
+                    .filter(Boolean);
+
+                const themeObj = BOUQUET_THEMES.find(th => th.id === state.themeId);
+                let themeLabel = state.lang === "bn" ? "কোনো থিম নয়" : "No extra theme";
+                if (themeObj) {
+                    themeLabel = state.lang === "bn" ? themeObj.bn : themeObj.en;
+                    if (themeObj.id === "pastel") {
+                        const shade = PASTEL_SWATCHES.find(s => s.id === state.pastelShadeId);
+                        if (shade) {
+                            const sName = state.lang === "bn" ? shade.bn : shade.en;
+                            themeLabel = `${themeLabel} (${sName})`;
+                        }
+                    }
+                }
+
+                const customLine = [
+                    flowerParts.length ? flowerParts.join(", ") : null,
+                    themeLabel
+                ].filter(Boolean).join(" • ");
+
+                return {
+                    pickupText,
+                    itemText: `${txt("catBouquet")} (${tierLabel})`,
+                    detailText: customLine,
+                    paymentText,
+                    total
+                };
+            }
+
+            if (state.category === "keychain") {
+                const item = KEYCHAINS_DATA.find(k => k.id === state.selectedKeychainId) || KEYCHAINS_DATA[0];
+                const price = getEffectiveItemPrice(item.id, item.price);
+                return {
+                    pickupText,
+                    itemText: `${txt("catKeychain")} — ${state.lang === "bn" ? item.bn : item.en}`,
+                    detailText: item.type.charAt(0).toUpperCase() + item.type.slice(1),
+                    paymentText,
+                    total: price
+                };
+            }
+
+            if (state.category === "earrings") {
+                const item = EARRINGS_DATA.find(e => e.id === state.selectedEarringId) || EARRINGS_DATA[0];
+                const price = getEffectiveItemPrice(item.id, item.price);
+                return {
+                    pickupText,
+                    itemText: `${txt("catEarrings")} — ${state.lang === "bn" ? item.bn : item.en}`,
+                    detailText: "",
+                    paymentText,
+                    total: price
+                };
+            }
+
+            const item = BRACELETS_DATA.find(b => b.id === state.selectedBraceletId) || BRACELETS_DATA[0];
+            const price = getEffectiveItemPrice(item.id, item.price);
+            return {
+                pickupText,
+                itemText: `${txt("catBracelets")} — ${state.lang === "bn" ? item.bn : item.en}`,
+                detailText: "",
+                paymentText,
+                total: price
+            };
+        }
+
+        function renderPaymentAndSummary() {
+            const codBtn = document.getElementById("payBtn-cod");
+            const qrBtn = document.getElementById("payBtn-qr");
+
+            codBtn.className = state.paymentMethod === "cod"
+                ? "min-w-0 overflow-hidden p-3.5 rounded-2xl border-2 border-purple-600 bg-gradient-to-r from-pink-50 via-purple-50 to-emerald-50 text-left transition flex items-center gap-3 shadow-2xs"
+                : "min-w-0 overflow-hidden p-3.5 rounded-2xl border-2 border-purple-200/80 bg-white hover:border-purple-400 text-left transition flex items-center gap-3";
+
+            qrBtn.className = state.paymentMethod === "qr"
+                ? "min-w-0 overflow-hidden p-3.5 rounded-2xl border-2 border-purple-600 bg-gradient-to-r from-pink-50 via-purple-50 to-emerald-50 text-left transition flex items-center gap-3 shadow-2xs"
+                : "min-w-0 overflow-hidden p-3.5 rounded-2xl border-2 border-purple-200/80 bg-white hover:border-purple-400 text-left transition flex items-center gap-3";
+
+            const summary = buildOrderDetails();
+            document.getElementById("valSumPickup").textContent = summary.pickupText;
+            document.getElementById("valSumItem").textContent = summary.itemText;
+
+            const detailRow = document.getElementById("sumDetailRow");
+            if (summary.detailText) {
+                detailRow.classList.remove("hidden");
+                document.getElementById("valSumDetail").textContent = summary.detailText;
+            } else {
+                detailRow.classList.add("hidden");
+            }
+
+            document.getElementById("valSumPayment").textContent = summary.paymentText;
+            document.getElementById("valSumTotal").textContent = `₹${summary.total}`;
+        }
+
+        function renderSummaryAndCheckout() {
+            renderPaymentAndSummary();
+        }
+
+        function submitWhatsAppOrder() {
+            hideStatusBox();
+            const phoneClean = (state.whatsappNumber || "").replace(/[^\d]/g, "");
+            if (!phoneClean) {
+                showStatusBox(txt("noWaConfigured"));
+                return;
+            }
+
+            const s = buildOrderDetails();
+            const lines = [
+                "*Craftoria Order*",
+                `Name: ${state.customerName.trim() || "—"}`,
+                `Location / Pickup: ${s.pickupText}`,
+                `Item: ${s.itemText}`,
+                s.detailText ? `Details: ${s.detailText}` : null,
+                `Payment: ${s.paymentText}`,
+                `Total: ₹${s.total}`,
+                state.customerNote.trim() ? `Note: ${state.customerNote.trim()}` : null
+            ].filter(Boolean);
+
+            const waUrl = `https://wa.me/${phoneClean}?text=${encodeURIComponent(lines.join("\n"))}`;
+            showStatusBox(txt("openingWa"));
+            window.open(waUrl, "_blank", "noopener,noreferrer");
+        }
+
+        // --- STATIC TEXT TRANSLATION SYNC ---
+        function applyStaticText() {
+            const enBtn = document.getElementById("btnLangEn");
+            const bnBtn = document.getElementById("btnLangBn");
+            const activePill = "px-3 py-1 rounded-full text-xs font-extrabold pastel-cta text-white transition shadow-2xs";
+            const idlePill = "px-3 py-1 rounded-full text-xs font-extrabold text-zinc-700 hover:text-purple-800 transition";
+            enBtn.className = state.lang === "en" ? activePill : idlePill;
+            bnBtn.className = state.lang === "bn" ? activePill : idlePill;
+
+            document.getElementById("lblOwnerModeBtn").textContent = txt("ownerModeBtn");
+            document.getElementById("lblCustomerViewBtn").textContent = txt("customerViewBtn");
+            document.getElementById("lblOwnerPanelTitle").textContent = txt("ownerPanelTitle");
+            document.getElementById("lblOwnerPanelDesc").textContent = txt("ownerPanelDesc");
+            document.getElementById("lblSwitchToCustomer").textContent = txt("switchToCustomer");
+            document.getElementById("lblResetData").textContent = txt("resetData");
+            document.getElementById("lblWaPhone").textContent = txt("waPhone");
+            document.getElementById("lblSinglePrice").textContent = txt("singlePrice");
+            document.getElementById("lblDoublePrice").textContent = txt("doublePrice");
+            document.getElementById("lblMultiMaxPrice").textContent = txt("multiMaxPrice");
+
+            document.getElementById("lblHeroTag").textContent = txt("heroTag");
+            document.getElementById("lblHeroTitle").textContent = txt("heroTitle");
+            document.getElementById("lblHeroSub").textContent = txt("heroSub");
+
+            document.getElementById("lblStep1Kicker").textContent = txt("step1Kicker");
+            document.getElementById("lblStep1Title").textContent = txt("step1Title");
+            document.getElementById("lblLocJiaganj").textContent = txt("locJiaganj");
+            document.getElementById("lblLocAzimganj").textContent = txt("locAzimganj");
+            document.getElementById("lblLocOther").textContent = txt("locOther");
+            document.getElementById("lblCustomArea").textContent = txt("customAreaLabel");
+            document.getElementById("inputCustomArea").placeholder = txt("customAreaPlaceholder");
+
+            document.getElementById("lblStep2Kicker").textContent = txt("step2Kicker");
+            document.getElementById("lblStep2Title").textContent = txt("step2Title");
+            document.getElementById("lblCatBouquet").textContent = txt("catBouquet");
+            document.getElementById("lblCatKeychain").textContent = txt("catKeychain");
+            document.getElementById("lblCatEarrings").textContent = txt("catEarrings");
+            document.getElementById("lblCatBracelets").textContent = txt("catBracelets");
+
+            document.getElementById("lblBouquetHeading").textContent = txt("bouquetHeading");
+            document.getElementById("lblBouquetTierHeading").textContent = txt("bouquetTierHeading");
+            document.getElementById("lblFlowersHeading").textContent = txt("flowersHeading");
+            document.getElementById("lblThemeHeading").textContent = txt("themeHeading");
+            document.getElementById("lblPastelSwatchesTitle").textContent = txt("pastelSwatchesTitle");
+
+            document.getElementById("lblKeychainHeading").textContent = txt("keychainHeading");
+            document.getElementById("lblKcTypeFilter").textContent = txt("kcTypeFilter");
+            document.getElementById("lblKcPriceFilter").textContent = txt("kcPriceFilter");
+            document.getElementById("lblEarringsHeading").textContent = txt("earringsHeading");
+            document.getElementById("lblBraceletsHeading").textContent = txt("braceletsHeading");
+
+            document.getElementById("lblStep3Kicker").textContent = txt("step3Kicker");
+            document.getElementById("lblCheckoutHeading").textContent = txt("checkoutHeading");
+            document.getElementById("lblPaymentHeading").textContent = txt("paymentHeading");
+            document.getElementById("lblPayCod").textContent = txt("payCod");
+            document.getElementById("lblPayQr").textContent = txt("payQr");
+
+            document.getElementById("lblCustName").textContent = txt("custName");
+            document.getElementById("inputCustName").placeholder = txt("custNamePlaceholder");
+            document.getElementById("lblCustNote").textContent = txt("custNote");
+            document.getElementById("inputCustNote").placeholder = txt("custNotePlaceholder");
+
+            document.getElementById("lblSumPickup").textContent = txt("sumPickup");
+            document.getElementById("lblSumItem").textContent = txt("sumItem");
+            document.getElementById("lblSumDetail").textContent = txt("sumDetail");
+            document.getElementById("lblSumPayment").textContent = txt("sumPayment");
+            document.getElementById("lblSumTotal").textContent = txt("sumTotal");
+            document.getElementById("lblWhatsAppBtn").textContent = txt("whatsappBtn");
+        }
+
+        function escapeAttr(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/"/g, "&quot;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+        }
+
+        function renderAll() {
+            syncOwnerUI();
+            applyStaticText();
+            renderLocationSection();
+            renderCategorySection();
+            renderWorkspace();
+            renderPaymentAndSummary();
+        }
+
+        // Boot storefront
+        loadSavedStoreData();
+        syncOwnerInputs();
+        renderAll();
+    </script>
+</body>
+</html>
+```
