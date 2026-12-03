@@ -444,7 +444,7 @@
         const CROCHET_DATA = [
             { id: "cr-1", slotKey: "cr_1", en: "Rainbow Ear Band", bn: "রামধনু কানপত্তি", price: 129, emoji: "🍂" },
             { id: "cr-2", slotKey: "cr_2", en: "Laddu Gopal Sweater", bn: "লাড্ডু গোপাল সোয়েটার", price: 199, emoji: "💓" },
-            { id: "cr-3", slotKey: "cr_3", en: "Mistry Flower Keychain", bn: "রহস্যময় চাবির রিং", price: 159, emoji: "🙀" }
+            { id: "cr-3", slotKey: "cr_3", en: "Mystery Flower Keychain", bn: "রহস্যময় চাবির রিং", price: 159, emoji: "🙀" }
         ];
 
         // --- BRACELETS ---
@@ -466,7 +466,7 @@
                 waPhone: "WhatsApp Number (with country code)",
                 singlePrice: "Single Bouquet Price (₹)",
                 doublePrice: "Double Bouquet Price (₹)",
-                multiMaxPrice: "Multiple Tier Max Price (₹, up to 379)",
+                multiMaxPrice: "Multiple Tier Max Price (₹, up to 759)",
                 heroTag: "Craftoria Studio • Small-Batch Handmade Crafts",
                 heroTitle: "Bespoke pipe cleaner bouquets & charms made to feel effortless.",
                 heroSub: "Select your self-pickup spot, customize your piece with live pricing, and pay at pickup with Cash or QR scan.",
@@ -487,7 +487,7 @@
                 catCrochet: "Crochet",
                 catBracelets: "Bracelets",
                 bouquetHeading: "Flower Bouquet Builder",
-                bouquetTierHeading: "Bouquet Tier (Max ₹379)",
+                bouquetTierHeading: "Bouquet Tier (Max ₹759)",
                 flowersHeading: "Flowers & Quantities",
                 themeHeading: "Wrapping & Theme",
                 pastelSwatchesTitle: "Pick a Pastel Shade",
@@ -619,7 +619,7 @@
             prices: {
                 single: 79,
                 double: 129,
-                multiMax: 379,
+                multiMax: 759,
                 itemOverrides: {}
             },
             photos: {},
@@ -664,7 +664,7 @@
                 if (parsed.prices) {
                     state.prices.single = Math.min(379, Math.max(1, Number(parsed.prices.single) || 79));
                     state.prices.double = Math.min(379, Math.max(1, Number(parsed.prices.double) || 129));
-                    state.prices.multiMax = Math.max(1, Number(parsed.prices.multiMax) || 379);
+                    state.prices.multiMax = Math.max(1, Number(parsed.prices.multiMax) || 759);
                     if (parsed.prices.itemOverrides && typeof parsed.prices.itemOverrides === "object") {
                         state.prices.itemOverrides = parsed.prices.itemOverrides;
                     }
@@ -752,7 +752,7 @@
             state.whatsappNumber = document.getElementById("inputWaPhone").value.trim();
             state.prices.single = Math.min(379, Math.max(1, Number(document.getElementById("inputSinglePrice").value) || 79));
             state.prices.double = Math.min(379, Math.max(1, Number(document.getElementById("inputDoublePrice").value) || 129));
-            state.prices.multiMax = Math.max(1, Number(document.getElementById("inputMultiMaxPrice").value) || 379);
+            state.prices.multiMax = Math.max(1, Number(document.getElementById("inputMultiMaxPrice").value) || 759);
             persistStoreData();
             renderAll();
         }
@@ -768,7 +768,7 @@
         function resetStoreData() {
             if (state.lockedCustomerView) return;
             state.whatsappNumber = "";
-            state.prices = { single: 79, double: 129, multiMax: 379, itemOverrides: {} };
+            state.prices = { single: 79, double: 129, multiMax: 759, itemOverrides: {} };
             state.photos = {};
             try {
                 localStorage.removeItem(STORAGE_KEY);
@@ -1162,7 +1162,7 @@ return Math.min(maxCap, Math.round(doubleP + span * steps));
             const filtered = KEYCHAINS_DATA.filter(kc => {
                 const p = getEffectiveItemPrice(kc.id, kc.price);
                 const matchesType = state.kcTypeFilter === "all" || kc.type === state.kcTypeFilter;
-                let matchesPrice = true;
+                else{ matchesPrice = true; }
                 if (state.kcPriceFilter === "under100") matchesPrice = p >= 20 && p <= 99;
                 else if (state.kcPriceFilter === "100to199") matchesPrice = p >= 100 && p <= 199;
                 else if (state.kcPriceFilter === "200to300") matchesPrice = p >= 200 && p <= 300;
@@ -1350,6 +1350,8 @@ return Math.min(maxCap, Math.round(doubleP + span * steps));
                     total: price
                 };
             }
+
+             if (state.category === "bracelets") {
 
             const item = BRACELETS_DATA.find(b => b.id === state.selectedBraceletId) || BRACELETS_DATA[0];
             const price = getEffectiveItemPrice(item.id, item.price);
