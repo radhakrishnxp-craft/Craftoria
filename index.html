@@ -666,7 +666,6 @@
                     state.prices.single = Math.min(379, Math.max(1, Number(parsed.prices.single) || 79));
                     state.prices.double = Math.min(379, Math.max(1, Number(parsed.prices.double) || 129));
                     state.prices.multiMax = Math.max(1, Number(parsed.prices.multiMax) || 379);
-
                     if (parsed.prices.itemOverrides && typeof parsed.prices.itemOverrides === "object") {
                         state.prices.itemOverrides = parsed.prices.itemOverrides;
                     }
