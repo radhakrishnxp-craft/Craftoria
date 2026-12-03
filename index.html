@@ -942,18 +942,16 @@
 
         function getBouquetBasePrice() {
             const maxCap = Math.max(1, Number(state.prices.multiMax) || 379);
-            const singleP = Math.min(maxCap, Number(state.prices.single) || 79);
-            const doubleP = Math.min(maxCap, Math.max(singleP, Number(state.prices.double) || 129));
+const singleP = Math.min(maxCap, Number(state.prices.single) || 79);
+const doubleP = Math.min(maxCap, Math.max(singleP, Number(state.prices.double) || 129));
 
-            if (state.bouquetTier === "single") return singleP;
-            if (state.bouquetTier === "double") return doubleP;
+if (state.bouquetTier === "single") return singleP;
+if (state.bouquetTier === "double") return doubleP;
 
-            // Multiple tier scales smoothly from above Double up to maxCap (default ₹379) across 3..8+ stems
-            const count = Math.max(3, getTotalFlowerQty());
-            const span = Math.max(0, maxCap - doubleP);
-            const steps = Math.min(1, Math.max(0, (count - 2) / 8));
-            return Math.min(maxCap, Math.round(doubleP + span * steps));
-        }
+const count = Math.max(3, getTotalFlowerQty());
+const span = Math.max(0, maxCap - doubleP);
+const steps = Math.min(1, Math.max(0, (count - 2) / 10));
+return Math.min(maxCap, Math.round(doubleP + span * steps));
 
         function getThemeAddonPrice() {
             if (!state.themeId) return 0;
