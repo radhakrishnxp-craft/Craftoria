@@ -289,11 +289,11 @@
             </div>
 
             <!-- 3. CROCHET SECTION -->
-            <div id="panel-earrings" class="hidden space-y-5">
+            <div id="panel-crochet" class="hidden space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h3 id="lblCrochetHeading" class="text-lg sm:text-xl font-extrabold text-zinc-900 break-words">Earrings</h3>
+                    <h3 id="lblCrochetHeading" class="text-lg sm:text-xl font-extrabold text-zinc-900 break-words">Crochet</h3>
                 </div>
-                <div id="CrochetCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                <div id="crochetCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </div>
 
             <!-- 4. BRACELETS SECTION -->
@@ -643,7 +643,7 @@
             kcTypeFilter: "all",
             kcPriceFilter: "all",
             selectedKeychainId: "kc-1",
-            selectedEarringId: "er-1",
+            selectedCrochetId: "cr-1",
             selectedBraceletId: "br-1",
             paymentMethod: "cod",
             customerName: "",
@@ -1127,7 +1127,7 @@
             }).join("");
         }
 
-        // --- KEYCHAINS, EARRINGS & BRACELETS ---
+        // --- KEYCHAINS, CROCHET & BRACELETS ---
         function getEffectiveItemPrice(itemId, defaultPrice) {
             const override = state.prices.itemOverrides[itemId];
             return typeof override === "number" && override > 0 ? override : defaultPrice;
@@ -1268,7 +1268,7 @@
             } else if (state.category === "keychain") {
                 renderKeychains();
             } else if (state.category === "crochet") {
-                renderSimpleCollection(CROCHET_DATA, state.selectedEarringId, "CrochetCardsGrid", "crochet");
+                renderSimpleCollection(CROCHET_DATA, state.selectedCrochetId, "crochetCardsGrid", "crochet");
             } else if (state.category === "bracelets") {
                 renderSimpleCollection(BRACELETS_DATA, state.selectedBraceletId, "braceletsCardsGrid", "bracelets");
             }
@@ -1347,7 +1347,7 @@
                 const price = getEffectiveItemPrice(item.id, item.price);
                 return {
                     pickupText,
-                    itemText: `${txt("CATCrochet")} — ${state.lang === "bn" ? item.bn : item.en}`,
+                    itemText: `${txt("catCrochet")} — ${state.lang === "bn" ? item.bn : item.en}`,
                     detailText: "",
                     paymentText,
                     total: price
@@ -1516,4 +1516,3 @@
     </script>
 </body>
 </html>
-```
